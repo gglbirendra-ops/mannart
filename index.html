@@ -1,0 +1,42 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090d">
+  <meta name="application-name" content="Mannart">
+  <meta name="description" content="Mannart is a dark, curated home for visual art, artists, exhibitions and creative stories.">
+  <meta property="og:site_name" content="Mannart">
+  <meta property="og:title" content="Mannart">
+  <meta property="og:description" content="A dark, curated home for visual art, artists, exhibitions and creative stories.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/assets/img/og-default.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Mannart</title>
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/public.css">
+  <script type="application/ld+json" id="json-ld-static">{"@context":"https://schema.org","@type":"WebSite","name":"Mannart","url":"/","description":"A dark, curated home for visual art, artists, exhibitions and creative stories."}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="setup-banner"></div>
+  <header id="site-header" class="site-header">
+    <div class="container header__inner">
+      <a class="brand" href="/" data-link></a>
+      <nav id="site-nav" class="site-nav" aria-label="Main"></nav>
+      <div id="header-actions" class="header__actions"></div>
+      <button id="mobile-menu-btn" class="icon-btn mobile-only" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobile-drawer"></button>
+    </div>
+    <div id="mobile-drawer" class="mobile-drawer" hidden></div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <footer id="site-footer" class="site-footer"></footer>
+  <div id="route-progress" class="route-progress" hidden></div>
+  <div id="modal-host"></div>
+  <div id="toast-host"></div>
+  <script type="module" src="/assets/js/public-app.js"></script>
+</body>
+</html>
