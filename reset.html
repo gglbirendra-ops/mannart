@@ -1,0 +1,170 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090d">
+  <meta name="application-name" content="Mannart">
+  <meta name="description" content="Reset your Mannart account password.">
+  <meta property="og:site_name" content="Mannart">
+  <meta property="og:title" content="Reset password | Mannart">
+  <meta property="og:description" content="Set a new password for your Mannart account.">
+  <meta property="og:type" content="website">
+  <title>Reset password | Mannart</title>
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/public.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="setup-banner"></div>
+  <header class="site-header">
+    <div class="container header__inner">
+      <a class="brand" href="/" data-link>
+        <span class="brand__mark" aria-hidden="true">M</span>
+        <span class="brand__name">Mannart</span>
+      </a>
+      <div class="header__actions">
+        <a class="btn btn--ghost" href="/login" data-link>Sign in</a>
+      </div>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="container auth-layout">
+      <section class="auth-card" aria-labelledby="reset-title">
+        <p class="eyebrow">Account recovery</p>
+        <h1 id="reset-title">Set a new password</h1>
+        <p class="muted" id="reset-intro">Choose a strong password for your account.</p>
+        <div id="reset-status" class="stack" aria-live="polite"></div>
+        <form id="reset-form" class="form stack" novalidate>
+          <label class="field">
+            <span class="field__label">New password</span>
+            <input class="input" type="password" name="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters">
+            <span class="field__hint">Use 8+ characters with at least one letter and one number.</span>
+          </label>
+          <label class="field">
+            <span class="field__label">Confirm new password</span>
+            <input class="input" type="password" name="confirm_password" autocomplete="new-password" required minlength="8" placeholder="Repeat your new password">
+          </label>
+          <div class="form-error" id="reset-error"></div>
+          <button class="btn btn--primary btn--full" type="submit">Update password</button>
+        </form>
+        <p class="muted auth-card__foot">Remembered it? <a class="link" href="/login">Back to sign in</a></p>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer__bottom">
+      <p class="muted">© <span id="footer-year"></span> Mannart. Secure account recovery.</p>
+    </div>
+  </footer>
+  <div id="modal-host"></div>
+  <div id="toast-host"></div>
+  <script type="module">
+    import { initApp, getState } from './assets/js/state.js';
+    import { updatePassword } from './assets/js/api.js';
+    import { el, toast, handleForm, renderInto } from './assets/js/ui.js';
+    import { validatePassword } from './assets/js/utils.js';
+    import { getSession, onAuthChange, isConfigured } from './assets/js/supabase.js';
+
+    const form = document.getElementById('reset-form');
+    const statusEl = document.getElementById('reset-status');
+    const errorEl = document.getElementById('reset-error');
+    const yearEl = document.getElementById('footer-year');
+    yearEl.textContent = String(new Date().getFullYear());
+
+    let recoveryReady = false;
+
+    function showMessage(type, title, message, showForm) {
+      renderInto(statusEl, el('div', { class: `alert alert--${type}` },
+        el('strong', { text: title }),
+        el('p', { text: message })
+      ));
+      form.hidden = !showForm;
+    }
+
+    function showNoSession() {
+      showMessage(
+        'warning',
+        'Recovery link required',
+        'Open the password reset link from your email to continue. If the link expired, request a new one.',
+        false
+      );
+      const actions = el('div', { class: 'form-actions' },
+        el('a', { class: 'btn btn--primary', href: '/forgot-password', text: 'Request new link' }),
+        el('a', { class: 'btn btn--ghost', href: '/login', text: 'Back to sign in' })
+      );
+      statusEl.appendChild(actions);
+    }
+
+    async function checkRecoverySession() {
+      if (!isConfigured()) {
+        showMessage('error', 'Setup required', 'Supabase is not configured yet. Add your project details in config.js before using password recovery.', false);
+        return;
+      }
+      try {
+        const session = await getSession();
+        if (session) {
+          recoveryReady = true;
+          showMessage('success', 'Recovery session active', 'You can now set a new password for your account.', true);
+          return;
+        }
+        // Give Supabase a moment to parse the hash/session on implicit flow.
+        setTimeout(async () => {
+          if (recoveryReady) return;
+          const later = await getSession().catch(() => null);
+          if (later) {
+            recoveryReady = true;
+            showMessage('success', 'Recovery session active', 'You can now set a new password for your account.', true);
+          } else {
+            showNoSession();
+          }
+        }, 800);
+      } catch (err) {
+        console.error(err);
+        showNoSession();
+      }
+    }
+
+    await initApp({ withPublicData: false });
+    const state = getState();
+    if (!state.configured) {
+      showMessage('error', 'Setup required', 'Supabase is not configured yet. Add your project details in config.js before using password recovery.', false);
+    } else {
+      showMessage('info', 'Checking recovery link', 'Verifying your secure recovery session…', false);
+      onAuthChange((event, session) => {
+        if (event === 'PASSWORD_RECOVERY' || (event === 'SIGNED_IN' && session)) {
+          recoveryReady = true;
+          showMessage('success', 'Recovery session active', 'You can now set a new password for your account.', true);
+        }
+      });
+      await checkRecoverySession();
+    }
+
+    handleForm(form, async (data) => {
+      if (!recoveryReady) {
+        const session = await getSession().catch(() => null);
+        if (!session) {
+          throw new Error('Your recovery session is missing or expired. Request a new reset link.');
+        }
+        recoveryReady = true;
+      }
+      const password = String(data.password || '');
+      const confirm = String(data.confirm_password || '');
+      if (!validatePassword(password)) {
+        throw new Error('Password must be at least 8 characters and include a letter and a number.');
+      }
+      if (password !== confirm) {
+        throw new Error('Passwords do not match.');
+      }
+      await updatePassword(password);
+      toast('Password updated. Please sign in with your new password.', 'success', 6000);
+      form.reset();
+      showMessage('success', 'Password updated', 'Your password has been changed. Redirecting to sign in…', false);
+      setTimeout(() => { window.location.assign('/login'); }, 1200);
+    }, errorEl);
+  </script>
+</body>
+</html>
