@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Test Suite · Mannart</title>
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+</head>
+<body>
+  <div class="container" style="padding-block:40px;max-width:900px">
+    <h1>Automated QA Suite</h1>
+    <p class="muted">Runs in your browser with zero installation. Verifies utilities, XSS safety, UI primitives, API contract and mocked auth/RBAC flows.</p>
+    <div id="test-summary" class="card" style="padding:20px;margin-block:20px">Running…</div>
+    <div id="test-results" class="stack"></div>
+  </div>
+  <div id="toast-host"></div>
+  <div id="modal-host"></div>
+  <script type="module" src="/tests/runner.js"></script>
+</body>
+</html>
