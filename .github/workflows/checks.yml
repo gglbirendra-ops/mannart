@@ -1,0 +1,64 @@
+name: Repository Checks
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Guard against committed secrets
+        run: |
+          if grep -RnE 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9|sb_secret_[A-Za-z0-9_-]{20,}|SERVICE_ROLE_KEY[[:space:]]*[:=][[:space:]]*["\x27][A-Za-z0-9_.-]{20,}' \
+            --exclude-dir=.git --exclude='checks.yml' --exclude='*.md' .; then
+            echo "::error::A secret-like key was found in the repository. Remove it immediately."
+            exit 1
+          fi
+          echo "No secret-like keys found."
+
+      - name: Verify required files
+        run: |
+          for f in index.html admin.html reset.html 404.html config.js _headers _redirects \
+            robots.txt sitemap.xml LICENSE README.md \
+            assets/js/api.js assets/js/supabase.js assets/js/state.js assets/js/ui.js assets/js/utils.js \
+            assets/js/public-app.js assets/js/admin-app.js \
+            vendor/supabase-js/supabase-js.module.js \
+            supabase/migrations/20260101000000_init_schema.sql \
+            supabase/migrations/20260101000100_functions_triggers.sql \
+            supabase/migrations/20260101000200_rls_policies.sql \
+            supabase/setup_admin.sql tests/index.html; do
+            test -s "$f" || { echo "::error::Missing or empty: $f"; exit 1; }
+          done
+          echo "All required files present."
+
+      - name: Check local HTML/CSS/JS references
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          bad = []
+          for html in pathlib.Path('.').glob('*.html'):
+              text = html.read_text(encoding='utf-8')
+              for ref in re.findall(r'(?:href|src)="(/[^"#?]+)"', text):
+                  target = pathlib.Path(ref.lstrip('/'))
+                  if not target.exists():
+                      bad.append(f'{html}: {ref}')
+          for bad_ref in bad:
+              print('::error::Broken local reference:', bad_ref)
+          sys.exit(1 if bad else 0)
+          PY
+          echo "All local references valid."
+
+      - name: Verify vendored modules are self-contained
+        run: |
+          if grep -R 'from"/npm/' vendor/supabase-js/*.module.js; then
+            echo "::error::Vendored SDK contains unresolved CDN imports."
+            exit 1
+          fi
+          echo "Vendored SDK is self-contained."
