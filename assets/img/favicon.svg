@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Mannart">
+  <defs>
+    <linearGradient id="v" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a78bfa"/>
+      <stop offset="1" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="n" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b5cf6"/>
+      <stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="25%" r="70%">
+      <stop offset="0" stop-color="#8b5cf6" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="#08090d"/>
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="none" stroke="#262a38" stroke-width="2"/>
+  <rect x="2" y="2" width="60" height="60" rx="13" fill="url(#glow)"/>
+  <rect x="15" y="14" width="8" height="36" rx="2" fill="url(#v)"/>
+  <path d="M22 14h9l12 36h-9z" fill="url(#n)"/>
+  <rect x="41" y="14" width="8" height="36" rx="2" fill="url(#n)"/>
+  <rect x="15" y="14" width="34" height="2" rx="1" fill="#22d3ee" opacity=".75"/>
+</svg>
