@@ -1,0 +1,12 @@
+# Never commit private keys, local secrets or IDE/OS noise.
+.env
+.env.*
+*.key
+*.pem
+service_role*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+node_modules/
+*.log
